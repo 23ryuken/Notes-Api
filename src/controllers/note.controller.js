@@ -20,3 +20,36 @@ export async function createNote(req, res) {
         return res.status(500).json({ error: "Internal server error" });
     }
 }
+
+export async function getNotes(req, res) {
+    try {
+        const notes = await Note.find()
+        .sort({ createdAt: -1 });
+
+        return res.status(200).json(notes);
+    } catch (error) {
+        console.error("getNotes failed:", error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+
+export async function getNotesById(req, res) {
+    try {
+        const { id } = req.params;
+        const note = await Note.findById(id);
+
+        if(!note) {
+            return res.status(404).json({ error: "Note not found" });
+        }
+
+        return res.status(200).json(note);
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({ error: "Invalid note id" });
+        }
+        
+        console.error("getNotesById failed:", error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+}
