@@ -53,3 +53,38 @@ export async function getNotesById(req, res) {
         return res.status(500).json({ error: "Internal server error" });
     }
 }
+
+
+export async function updateNote(req, res) {
+    try {
+        const { id } = req.params;
+        const { title, content, tags } = req.body;
+
+        const updates = {};
+        if (title !== undefined) updates.title = title;
+        if (content !== undefined) updates.content = content;
+        if (tags !== undefined) updates.tags = tags;
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: "No valid fields to update" });
+        }
+
+        const note = await Note.findByIdAndUpdate(id, updates, {
+            new: true,
+            runValidators: true
+        });
+
+        if (!note) {
+            return res.status(404).json({ error: "Note not found" });
+        }
+
+        return res.status(200).json(note);
+    } catch (error) {
+        if (error.name === "CastError" || error.name === "ValidationError") {
+            return res.status(400).json({ error: error.message });
+        }
+
+        console.error("updateNote failed:", error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+}
