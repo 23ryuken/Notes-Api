@@ -58,7 +58,7 @@ export async function getNotesById(req, res) {
 export async function updateNote(req, res) {
     try {
         const { id } = req.params;
-        const { title, content, tags } = req.body;
+        const { title, content, tags } = req.body ?? {};
 
         const updates = {};
         if (title !== undefined) updates.title = title;
